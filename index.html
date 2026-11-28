@@ -579,6 +579,27 @@
     { id: 'weapon_forge',   title: '鍛造\n神兵利刃', icon: 'sword' }
   ];
 
+  // 原版戰後勝利抽獎池（攻城/全殲敵軍/剿匪/擊殺死神觸發四選一抽獎）
+  const BATTLE_REWARD_POOL = [
+    { id: 'ghost_sword',   title: '幻影劍\n額外傷害', icon: 'sword' },
+    { id: 'plot_armor',    title: '主角光環\n減傷護盾', icon: 'shield' },
+    { id: 'thorns',        title: '荊棘反傷\n反彈20%',  icon: 'axe' },
+    { id: 'lightning',     title: '雷電武器\n連鎖閃電', icon: 'clock' },
+    { id: 'bigger_weapon', title: '巨型武器\n攻擊距離+', icon: 'hammer' },
+    { id: 'exp_book',      title: '經驗之書\n擊殺雙倍XP', icon: 'bard' },
+    { id: 'hp_boost',      title: '生命強化\n全隊+20HP', icon: 'crown' },
+    { id: 'spawn_prince',  title: '召喚王子\n精銳入隊', icon: 'captain' },
+    { id: 'build_random',  title: '擴建城鎮\n隨機兵種鎮', icon: 'knight' },
+    { id: 'necro_ally',    title: '招募死靈\n亡靈法師', icon: 'mage' }
+  ];
+
+  const INITIAL_LOTTERY_SLOTS = [
+    { id: 'init_exp',     title: '共享經驗\n全員升級', icon: 'crown' },
+    { id: 'init_footmen', title: '初始增援\n+10 步兵', icon: 'shield' },
+    { id: 'init_spear',   title: '初始增援\n+10 長矛兵', icon: 'spear' },
+    { id: 'init_archers', title: '初始增援\n+8 弓箭手', icon: 'bow' }
+  ];
+
   const REALM_AGES = [
     { name: '擴張時代',   threshold: 0,   color: '#93c5fd' },
     { name: '征服時代',   threshold: 55,  color: '#fde047' },
@@ -628,8 +649,10 @@
   let rebellionTimer = 45.0;
 
   let upgradeTimer = 25.0;
-  let plinkoMode = 'action';
+  let plinkoMode = 'action'; // 'action' | 'upgrade' | 'reward' | 'initial'
   let plinkoMarbles = [];
+  let rewardQueue = [];      // [{ kingdomId, survivors, label }]
+  let activeRewardCtx = null;
   let actionPegs = [];
   let upgradePegs = [];
   let upgradeSlots = [];
@@ -736,7 +759,8 @@
       shootCooldown: rand(0.4, 1.4),
       dashCooldown: rand(1.8, 3.2),
       timePulseCooldown: rand(2.2, 3.6),
-      slowTimer: 0, rallyTimer: 0, spinBurstTimer: 0, flashTimer: 0
+      slowTimer: 0, rallyTimer: 0, spinBurstTimer: 0, flashTimer: 0,
+      ghostSword: false, plotArmor: false, thorns: false, lightning: false, biggerWeapon: false, expBook: false
     };
     if (u.name) trackHero(u);
     return u;
@@ -744,7 +768,7 @@
 
   function grantKillXp(unit, battle) {
     unit.kills += 1;
-    unit.xp += 1;
+    unit.xp += unit.expBook ? 2 : 1;
     const needed = 2 + unit.level * 2;
     if (unit.xp >= needed && unit.level < 9) {
       unit.xp = 0;
@@ -859,6 +883,8 @@
     eventLogEl.innerHTML = '';
 
     const chosenTemplates = KINGDOM_PALETTE.filter(t => selectedKeys.has(t.key));
+    // 每次開局完全隨機打亂各顏色的出生位置！
+    const shuffledSpots = KINGDOM_PALETTE.map(t => ({ ...t.pos })).sort(() => Math.random() - 0.5);
     kingdoms = chosenTemplates.map((tpl, idx) => ({
       id: idx,
       name: `${tpl.name} ${pick(ROMAN)}`,
@@ -876,7 +902,7 @@
 
     sites = [];
     kingdoms.forEach((k, idx) => {
-      const pos = chosenTemplates[idx].pos;
+      const pos = shuffledSpots[idx % shuffledSpots.length];
       const garrison = [];
       garrison.push(makeUnit(k.id, 'king', 1, k.name, '國王'));
       garrison.push(makeUnit(k.id, 'prince', 0, `${pick(HERO_FIRST_NAMES)}`, '王子'));
@@ -969,16 +995,31 @@
     realmEventTimer = 28.0;
     allianceCheckTimer = 18.0;
     rebellionTimer = 44.0;
-    plinkoMode = 'action';
-    plinkoMarbles = [];
+    rewardQueue = [];
+    activeRewardCtx = null;
     actionDropCooldown = 0.25;
 
-    // 開局立刻為每個參戰王國投放一顆彈珠（像原版視頻開頭一樣熱鬧）
+    // 原版開局抽獎：所有參戰王國先投彈珠抽取開局獎勵！
+    plinkoMode = 'initial';
+    upgradeSlots = INITIAL_LOTTERY_SLOTS;
+    plinkoMarbles = [];
     kingdoms.forEach((k, idx) => {
-      spawnActionMarble(k.id, clamp(0.14 + (idx / Math.max(1, kingdoms.length - 1)) * 0.72 + rand(-0.03, 0.03), 0.12, 0.88));
+      plinkoMarbles.push({
+        id: nextEntityId++,
+        kind: 'initial',
+        kingdomId: k.id,
+        x: clamp(0.12 + (idx / Math.max(1, kingdoms.length - 1)) * 0.76 + rand(-0.03, 0.03), 0.10, 0.90),
+        y: 0.05 + rand(0, 0.06),
+        vx: rand(-0.22, 0.22),
+        vy: rand(0.04, 0.12),
+        r: 0.025,
+        angle: rand(0, Math.PI * 2),
+        vAngle: rand(-6, 6),
+        trail: []
+      });
     });
 
-    addLog(`第 ${seasonNumber} 季開始！${kingdoms.length} 個王國展開混戰。`, '#fde68a', true);
+    addLog(`第 ${seasonNumber} 季開始！${kingdoms.length} 個王國隨機落位並進行開局抽獎。`, '#fde68a', true);
   }
 
   // =========================================================================
@@ -1030,6 +1071,117 @@
       plinkoMode = 'action';
       upgradeTimer = 25.0;
     }
+  }
+
+  function queueVictoryLottery(kingdomId, survivors, reasonText) {
+    if (kingdomId < 0 || !kingdoms[kingdomId] || !kingdoms[kingdomId].alive) return;
+    rewardQueue.push({ kingdomId, survivors: survivors || [], reasonText });
+  }
+
+  function startNextVictoryLottery() {
+    if (rewardQueue.length === 0) return false;
+    activeRewardCtx = rewardQueue.shift();
+    plinkoMode = 'reward';
+    plinkoMarbles = [];
+    upgradeSlots = [...BATTLE_REWARD_POOL].sort(() => Math.random() - 0.5).slice(0, 4);
+    const k = kingdoms[activeRewardCtx.kingdomId];
+    addLog(`🎰 ${k.shortName} ${activeRewardCtx.reasonText}，獲得勝利抽獎！`, '#fde047');
+    plinkoMarbles.push({
+      id: nextEntityId++,
+      kind: 'reward',
+      kingdomId: activeRewardCtx.kingdomId,
+      x: rand(0.22, 0.78),
+      y: 0.05,
+      vx: rand(-0.24, 0.24),
+      vy: 0.08,
+      r: 0.028,
+      angle: rand(0, Math.PI * 2),
+      vAngle: rand(-7, 7),
+      trail: []
+    });
+    return true;
+  }
+
+  function applyInitialReward(kingdomId, slotIdx) {
+    const k = kingdoms[kingdomId];
+    const slot = INITIAL_LOTTERY_SLOTS[slotIdx];
+    const home = sites.find(s => s.ownerId === kingdomId);
+    if (!k || !home || !slot) return;
+    if (slot.id === 'init_exp') {
+      home.garrison.slice(0, 12).forEach(u => { u.level += 1; u.maxHp += 6; u.hp += 6; u.dmg += 1.2; });
+      addLog(`${k.shortName} 抽中【開局共享經驗】！`, k.light);
+    } else if (slot.id === 'init_footmen') {
+      for (let i = 0; i < 10; i++) home.garrison.push(makeUnit(kingdomId, 'footman', 0));
+      addLog(`${k.shortName} 抽中【+10 步兵】！`, k.light);
+    } else if (slot.id === 'init_spear') {
+      for (let i = 0; i < 10; i++) home.garrison.push(makeUnit(kingdomId, 'spearman', 0));
+      addLog(`${k.shortName} 抽中【+10 長矛兵】！`, k.light);
+    } else if (slot.id === 'init_archers') {
+      for (let i = 0; i < 8; i++) home.garrison.push(makeUnit(kingdomId, 'archer', 0));
+      addLog(`${k.shortName} 抽中【+8 弓箭手】！`, k.light);
+    }
+  }
+
+  function applyBattleReward(kingdomId, slotIdx) {
+    const k = kingdoms[kingdomId];
+    const upg = upgradeSlots[slotIdx];
+    if (!k || !k.alive || !upg) return;
+    const home = sites.find(s => s.ownerId === kingdomId && s.type === 'castle') || sites.find(s => s.ownerId === kingdomId);
+    const targets = (activeRewardCtx && activeRewardCtx.survivors.length > 0)
+      ? activeRewardCtx.survivors
+      : (home ? home.garrison : []);
+
+    switch (upg.id) {
+      case 'ghost_sword':
+        targets.forEach(u => { u.ghostSword = true; u.dmg *= 1.22; });
+        addLog(`⚔️ ${k.shortName} 抽中【幻影劍】！全隊傷害大增！`, k.light);
+        break;
+      case 'plot_armor':
+        targets.forEach(u => { u.plotArmor = true; u.maxHp += 10; u.hp += 10; });
+        addLog(`🛡️ ${k.shortName} 抽中【主角光環】！全隊獲得減傷護盾！`, k.light);
+        break;
+      case 'thorns':
+        targets.forEach(u => { u.thorns = true; });
+        addLog(`🌵 ${k.shortName} 抽中【荊棘反傷】！反彈 20% 傷害！`, k.light);
+        break;
+      case 'lightning':
+        targets.forEach(u => { u.lightning = true; });
+        addLog(`⚡ ${k.shortName} 抽中【雷電武器】！攻擊附帶連鎖閃電！`, k.light);
+        break;
+      case 'bigger_weapon':
+        targets.forEach(u => { u.biggerWeapon = true; });
+        addLog(`🔨 ${k.shortName} 抽中【巨型武器】！攻擊距離大幅提升！`, k.light);
+        break;
+      case 'exp_book':
+        targets.forEach(u => { u.expBook = true; });
+        addLog(`📖 ${k.shortName} 抽中【經驗之書】！擊殺雙倍升級！`, k.light);
+        break;
+      case 'hp_boost':
+        targets.forEach(u => { u.maxHp += 20; u.hp += 20; });
+        addLog(`❤️ ${k.shortName} 抽中【生命強化】！全隊 +20 生命！`, k.light);
+        break;
+      case 'spawn_prince': {
+        const pr = makeUnit(kingdomId, 'prince', 2, `${pick(HERO_FIRST_NAMES)} ${pick(ROMAN)}`, '王子');
+        if (home) home.garrison.push(pr);
+        addLog(`👑 ${k.shortName} 抽中【召喚王子】${pr.name} 加入戰局！`, k.light);
+        break;
+      }
+      case 'build_random': {
+        const cls = pick(['berserker', 'hammerman', 'samurai', 'knight', 'enforcer', 'monk', 'mage']);
+        if (home && !tryBuildNewTown(kingdomId, home, cls)) {
+          for (let i = 0; i < 4; i++) home.garrison.push(makeUnit(kingdomId, cls, 0));
+        }
+        addLog(`🏘️ ${k.shortName} 抽中【擴建城鎮】，建成${clsLabel(cls)}鎮！`, k.light);
+        break;
+      }
+      case 'necro_ally': {
+        const nec = makeUnit(kingdomId, 'necromancer', 2, `死靈${pick(HERO_FIRST_NAMES)}`, '法師');
+        if (home) home.garrison.push(nec);
+        addLog(`💀 ${k.shortName} 抽中【招募死靈法師】！`, k.light);
+        break;
+      }
+    }
+    Sound.levelUp();
   }
 
   function applyActionBucket(kingdomId, bucketIdx) {
@@ -1231,9 +1383,10 @@
       }
     }
 
-    const pegs = plinkoMode === 'upgrade' ? upgradePegs : actionPegs;
+    const is4Slot = plinkoMode !== 'action';
+    const pegs = is4Slot ? upgradePegs : actionPegs;
     const gravity = 0.88;
-    const floorY = plinkoMode === 'upgrade' ? 0.77 : 0.87;
+    const floorY = is4Slot ? 0.77 : 0.87;
 
     for (let i = plinkoMarbles.length - 1; i >= 0; i--) {
       const m = plinkoMarbles[i];
@@ -1291,6 +1444,12 @@
           if (m.x < 0.25) bIdx = 0;
           else if (m.x > 0.75) bIdx = 2;
           applyActionBucket(m.kingdomId, bIdx);
+        } else if (m.kind === 'initial') {
+          const sIdx = clamp(Math.floor(((m.x - 0.04) / 0.92) * 4), 0, 3);
+          applyInitialReward(m.kingdomId, sIdx);
+        } else if (m.kind === 'reward') {
+          const sIdx = clamp(Math.floor(((m.x - 0.04) / 0.92) * 4), 0, 3);
+          applyBattleReward(m.kingdomId, sIdx);
         } else {
           const sIdx = clamp(Math.floor(((m.x - 0.04) / 0.92) * 4), 0, 3);
           applyUpgradeBucket(m.kingdomId, sIdx);
@@ -1299,7 +1458,17 @@
       }
     }
 
-    if (plinkoMode === 'upgrade' && plinkoMarbles.length === 0) {
+    if (plinkoMode === 'initial' && plinkoMarbles.length === 0) {
+      plinkoMode = 'action';
+      kingdoms.forEach((k, idx) => {
+        spawnActionMarble(k.id, clamp(0.14 + (idx / Math.max(1, kingdoms.length - 1)) * 0.72, 0.12, 0.88));
+      });
+    } else if (plinkoMode === 'reward' && plinkoMarbles.length === 0) {
+      activeRewardCtx = null;
+      if (!startNextVictoryLottery()) {
+        plinkoMode = 'action';
+      }
+    } else if (plinkoMode === 'upgrade' && plinkoMarbles.length === 0) {
       plinkoMode = 'action';
       upgradeTimer = 25.0;
     }
@@ -1463,7 +1632,12 @@
             armies.splice(i, 1);
             continue;
           } else if (!areAllied(a.factionId, targetSite.ownerId)) {
-            if (targetSite.garrison.length === 0) {
+            const canSurrender = targetSite.garrison.length > 0 && a.units.length >= targetSite.garrison.length * 4 && !targetSite.garrison.some(u => u.cls === 'king' || u.level >= 3);
+            if (targetSite.garrison.length === 0 || canSurrender) {
+              if (canSurrender) {
+                addLog(`🏳️ ${targetSite.name} 守軍不戰而降，歸順 ${getFaction(a.factionId).shortName}！`, getFaction(a.factionId).light);
+                targetSite.garrison.forEach(u => { u.factionId = a.factionId; });
+              }
               captureSite(targetSite, a.factionId, a.units);
               armies.splice(i, 1);
               continue;
@@ -2100,7 +2274,8 @@
   }
 
   function getWeaponReach(u) {
-    if (u.cls === 'ragnaror') return u.r + 28;
+    const mult = u.biggerWeapon ? 1.28 : 1.0;
+    if (u.cls === 'ragnaror') return (u.r + 28) * mult;
     if (u.cls === 'spearman' || u.cls === 'knight') return u.r + 27;
     if (u.cls === 'longsword') return u.r + 26;
     if (u.cls === 'enforcer') return u.r + 24;
@@ -2133,6 +2308,7 @@
     if (attacker.cls === 'enforcer' && target.hp / target.maxHp < 0.4) { dmg *= 1.4; isExecute = true; }
     let isCrit = false;
     if (attacker.level >= 3 && Math.random() < 0.14 + attacker.level * 0.03) { dmg *= 1.6; isCrit = true; }
+    if (target.plotArmor) dmg *= 0.72;
 
     if (!piercing && (target.cls === 'footman' || target.cls === 'knight' || target.cls === 'kingsguard')) {
       const shieldAngle = target.angle + Math.PI;
@@ -2147,6 +2323,19 @@
     const finalDmg = Math.max(1, Math.round(dmg));
     target.hp -= finalDmg;
     target.flashTimer = 0.14;
+    // 荊棘反傷 20%
+    if (target.thorns && attacker.hp > 0 && overrideDmg === null) {
+      const refl = Math.max(1, Math.round(finalDmg * 0.2));
+      attacker.hp -= refl;
+    }
+    // 雷電武器連鎖閃電
+    if (attacker.lightning && overrideDmg === null) {
+      const zapTarget = battle.units.find(u => u.hp > 0 && u !== target && u.factionId !== attacker.factionId && dist(target.x, target.y, u.x, u.y) < 95);
+      if (zapTarget) {
+        zapTarget.hp -= Math.max(1, Math.round(finalDmg * 0.45));
+        spawnSparks(battle, zapTarget.x, zapTarget.y, '#38bdf8', 5);
+      }
+    }
     if (attacker.cls === 'monk' && overrideDmg === null && attacker.hp < attacker.maxHp) {
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + 1.5);
     }
@@ -2215,6 +2404,7 @@
       if (aliveA.length > 0 && aliveB.length === 0) {
         const home = sites.find(s => s.ownerId === b.facA);
         if (home) home.garrison.push(...aliveA);
+        queueVictoryLottery(b.facA, aliveA, '討伐末日泰坦成功');
       } else if (ragnarok) ragnarok.wakeCooldown = 5.0;
     } else if (didRetreat) {
       const site = sites.find(s => s.id === b.siteId);
@@ -2233,6 +2423,10 @@
       const winnerFac = aWon ? b.facA : b.facB;
       const survivors = aWon ? aliveA : aliveB;
 
+      if (winnerFac >= 0 && (aliveA.length === 0 || aliveB.length === 0)) {
+        const reason = b.siteId !== null ? '攻下據點' : (b.facB < 0 || b.facA < 0 ? '全殲中立敵軍' : '全殲敵軍');
+        queueVictoryLottery(winnerFac, survivors, reason);
+      }
       if (b.siteId !== null) {
         const site = sites.find(s => s.id === b.siteId);
         if (site) {
@@ -2272,7 +2466,7 @@
     const w = leftCanvas.clientWidth, h = leftCanvas.clientHeight;
     if (!w || !h) return;
 
-    if (plinkoMode === 'upgrade') {
+    if (plinkoMode === 'upgrade' || plinkoMode === 'reward' || plinkoMode === 'initial') {
       renderPlinkoBoard(leftCtx, w, h, true);
     } else if (focusedBattleId !== null) {
       const battle = battles.find(b => b.id === focusedBattleId);
@@ -2300,6 +2494,14 @@
     ctx.strokeStyle = '#c5b082'; ctx.lineWidth = 2;
     ctx.strokeRect(padX + 10, padY + 10, bw - 20, bh - 20);
 
+    if (isUpgrade) {
+      ctx.fillStyle = '#3f2e18';
+      ctx.font = '900 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const titleText = plinkoMode === 'initial' ? '★ 開局獎勵抽獎 ★' : (plinkoMode === 'reward' ? '★ 戰後勝利抽獎 ★' : '★ 城鎮升級抽獎 ★');
+      ctx.fillText(titleText, padX + bw * 0.5, padY + 14);
+    }
     // 頂部紅色書籤緞帶（如 IMG_3533）
     if (!isUpgrade) {
       const rx = padX + bw * 0.42;
@@ -3098,6 +3300,9 @@
           // 戰鬥進行時，大地圖、彈珠台與升級倒數全部暫停
           updateBattles(rawDt);
         } else {
+          if (plinkoMode === 'action' && rewardQueue.length > 0) {
+            startNextVictoryLottery();
+          }
           if (plinkoMode === 'action') {
             upgradeTimer = Math.max(0, upgradeTimer - rawDt);
             if (upgradeTimer <= 0) triggerUpgradeRound();
