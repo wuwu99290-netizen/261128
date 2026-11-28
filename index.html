@@ -111,6 +111,13 @@
     background: #000;
     position: relative;
   }
+  .stage.battle-fullscreen {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+  }
+  .stage.battle-fullscreen .pane-right {
+    display: none !important;
+  }
   .pane {
     position: relative;
     min-width: 0;
@@ -307,7 +314,45 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     background: #1c212f; border: 1px solid #2d3447; border-radius: 8px; padding: 8px 10px; font-size: 12px;
   }
-  .hero-row.dead { opacity: 0.55; }
+  .hero-row.dead { opacity: 0.58; background: rgba(24, 24, 27, 0.78); }
+  .hero-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 6px 8px 4px;
+    margin-top: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    color: #86efac;
+  }
+  .hero-section-head.dead-head {
+    color: #fca5a5;
+    margin-top: 12px;
+    border-bottom-color: rgba(248,113,113,0.28);
+  }
+  .hero-filter-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .hero-filter-btn {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid #32384a;
+    background: #151822;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hero-filter-btn.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #fff;
+  }
   .hero-name-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
   .hero-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1px solid #fff; }
   .hero-name { font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -336,6 +381,7 @@
         <button class="btn" data-speed="2">2×</button>
         <button class="btn" data-speed="4">4×</button>
       </div>
+      <button class="btn active" id="btnBattleFullscreen" title="戰鬥時自動切換全螢幕 (F)">🖥️ 戰鬥全螢幕</button>
       <button class="btn" id="btnUpgradeNow" title="立即觸發城鎮升級彈珠台 (U)">🏛️ 升級</button>
       <button class="btn" id="btnHeroes" title="英雄殿堂與編年史 (H)">🏆 英雄榜</button>
       <button class="btn" id="btnSound" title="開啟 / 關閉音效 (M)">🔇 靜音</button>
@@ -343,8 +389,8 @@
     </div>
   </header>
 
-  <main class="stage">
-    <section class="pane">
+  <main class="stage" id="stageMain">
+    <section class="pane pane-left">
       <canvas id="leftCanvas"></canvas>
       <div class="fighter-card" id="fighterCard">
         <div class="fc-head">
@@ -357,7 +403,7 @@
       </div>
     </section>
 
-    <section class="pane">
+    <section class="pane pane-right">
       <div class="upgrade-timer-bar" id="upgradeTimerText">城鎮升級... 25.0</div>
       <canvas id="mapCanvas"></canvas>
       <div class="event-log" id="eventLog"></div>
@@ -667,10 +713,14 @@
   let toastTimer = null;
 
   // DOM 引用
+  const stageEl = document.getElementById('stageMain');
   const leftCanvas = document.getElementById('leftCanvas');
   const mapCanvas = document.getElementById('mapCanvas');
   const leftCtx = leftCanvas.getContext('2d');
   const mapCtx = mapCanvas.getContext('2d');
+  let autoBattleFullscreen = true;
+  let battleFullscreenActive = false;
+  let heroFilterMode = 'split'; // 'split' | 'alive' | 'dead'
   const upgradeTimerText = document.getElementById('upgradeTimerText');
   const eventLogEl = document.getElementById('eventLog');
   const victoryModal = document.getElementById('victoryModal');
@@ -914,7 +964,8 @@
       spinBonus: 1.0,
       hpBonus: 1.0,
       alive: true,
-      kingAlive: true
+      kingAlive: true,
+      eliminatedAt: null
     }));
 
     sites = [];
@@ -1784,6 +1835,7 @@
       if (totalUnits === 0) {
         k.alive = false;
         k.kingAlive = false;
+        k.eliminatedAt = warElapsed;
         addLog(`💀 ${k.shortName}（${k.name}）已覆滅！`, '#f87171', true);
       } else {
         const hadKing = k.kingAlive;
@@ -1857,24 +1909,59 @@
 
     if (modalTab === 'heroes') {
       document.getElementById('heroesModalTitle').textContent = '🏆 英雄殿堂';
-      const heroes = Array.from(heroRegistry.values()).sort((a, b) => b.kills - a.kills || b.level - a.level).slice(0, 16);
-      document.getElementById('heroesSub').textContent = `第 ${seasonNumber} 季 — 擊殺榜前 ${heroes.length} 名`;
-      listEl.innerHTML = heroes.length === 0
-        ? `<div class="hero-row"><span class="hero-meta">尚無英雄斬獲擊殺。</span></div>`
-        : heroes.map((h, i) => {
-            const fac = getFaction(h.factionId);
-            const label = `${h.title}${h.name}${h.epithet ? ' · ' + h.epithet : ''}`;
-            return `<div class="hero-row ${h.alive ? '' : 'dead'}">
-              <div class="hero-name-wrap">
-                <span class="hero-swatch" style="background:${fac.color}"></span>
-                <div>
-                  <div class="hero-name">#${i + 1} ${escapeHtml(label)} ${h.alive ? '' : '💀'}</div>
-                  <div class="hero-meta">${escapeHtml(fac.shortName || fac.label)} · ${clsLabel(h.cls)} · Lv.${h.level}</div>
-                </div>
-              </div>
-              <div class="hero-kills">${h.kills} 殺</div>
-            </div>`;
-          }).join('');
+      const allHeroes = Array.from(heroRegistry.values()).sort((a, b) => b.kills - a.kills || b.level - a.level);
+      const aliveTotal = allHeroes.filter(h => h.alive).length;
+      const deadTotal = allHeroes.filter(h => !h.alive).length;
+      const aliveHeroes = allHeroes.filter(h => h.alive).slice(0, 16);
+      const deadHeroes = allHeroes.filter(h => !h.alive).slice(0, 16);
+      document.getElementById('heroesSub').textContent = `第 ${seasonNumber} 季 — 存活 ${aliveTotal} 人 · 陣亡 ${deadTotal} 人`;
+
+      const renderRow = (h, i) => {
+        const fac = getFaction(h.factionId);
+        const label = `${h.title}${h.name}${h.epithet ? ' · ' + h.epithet : ''}`;
+        return `<div class="hero-row ${h.alive ? '' : 'dead'}">
+          <div class="hero-name-wrap">
+            <span class="hero-swatch" style="background:${fac.color}"></span>
+            <div>
+              <div class="hero-name">#${i + 1} ${escapeHtml(label)} ${h.alive ? '' : '💀'}</div>
+              <div class="hero-meta">${escapeHtml(fac.shortName || fac.label)} · ${clsLabel(h.cls)} · Lv.${h.level}</div>
+            </div>
+          </div>
+          <div class="hero-kills">${h.kills} 殺</div>
+        </div>`;
+      };
+
+      const filterHtml = `<div class="hero-filter-bar">
+        <button class="hero-filter-btn ${heroFilterMode === 'split' ? 'active' : ''}" data-hfilter="split">活人 / 死人分組</button>
+        <button class="hero-filter-btn ${heroFilterMode === 'alive' ? 'active' : ''}" data-hfilter="alive">🟢 僅看存活 (${aliveTotal})</button>
+        <button class="hero-filter-btn ${heroFilterMode === 'dead' ? 'active' : ''}" data-hfilter="dead">💀 僅看陣亡 (${deadTotal})</button>
+      </div>`;
+
+      if (allHeroes.length === 0) {
+        listEl.innerHTML = filterHtml + `<div class="hero-row"><span class="hero-meta">尚無英雄斬獲擊殺。</span></div>`;
+      } else {
+        let html = filterHtml;
+        if (heroFilterMode === 'split' || heroFilterMode === 'alive') {
+          html += `<div class="hero-section-head"><span>🟢 存活英雄</span><span>${aliveTotal} 位</span></div>`;
+          html += aliveHeroes.length === 0
+            ? `<div class="hero-row"><span class="hero-meta">目前沒有存活的上榜英雄。</span></div>`
+            : aliveHeroes.map(renderRow).join('');
+        }
+        if (heroFilterMode === 'split' || heroFilterMode === 'dead') {
+          html += `<div class="hero-section-head dead-head"><span>💀 陣亡英靈</span><span>${deadTotal} 位</span></div>`;
+          html += deadHeroes.length === 0
+            ? `<div class="hero-row"><span class="hero-meta">目前尚無英雄陣亡。</span></div>`
+            : deadHeroes.map(renderRow).join('');
+        }
+        listEl.innerHTML = html;
+      }
+
+      listEl.querySelectorAll('[data-hfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          heroFilterMode = btn.dataset.hfilter;
+          renderHeroesModalContent();
+        });
+      });
     } else {
       document.getElementById('heroesModalTitle').textContent = '📜 王國編年史';
       document.getElementById('heroesSub').textContent = `第 ${seasonNumber} 季 — 重大歷史事件`;
@@ -2698,6 +2785,51 @@
     const oy = (h - size) * 0.5 + syOff;
     const sc = size / ARENA_SIZE;
 
+    // 全螢幕戰鬥時，在左側黑邊顯示雙方即時兵力與陣地名（完全不遮擋戰場）
+    if (battleFullscreenActive && ox > 120) {
+      const aliveCounts = new Map();
+      for (const u of battle.units) {
+        if (u.hp > 0) aliveCounts.set(u.factionId, (aliveCounts.get(u.factionId) || 0) + 1);
+      }
+      const factionsInBattle = Array.from(aliveCounts.entries()).sort((a, b) => b[1] - a[1]);
+      const panelW = Math.min(180, ox - 24);
+      const px = Math.max(12, (ox - panelW) * 0.5);
+      const py = 24;
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 24, 34, 0.88)';
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(px, py, panelW, 56 + factionsInBattle.length * 30, 10);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '800 12px sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(`⚔️ ${battle.title || '激戰中'}`, px + 12, py + 20);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 10px sans-serif';
+      ctx.fillText('點擊球體查看英雄屬性', px + 12, py + 38);
+
+      let rowY = py + 62;
+      for (const [fid, cnt] of factionsInBattle) {
+        const fac = getFaction(fid);
+        ctx.fillStyle = fac.color;
+        ctx.beginPath(); ctx.arc(px + 18, rowY, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 12px sans-serif';
+        ctx.fillText(fac.shortName || fac.label, px + 32, rowY);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 13px sans-serif';
+        ctx.fillText(`${cnt} 人`, px + panelW - 12, rowY);
+        ctx.textAlign = 'left';
+        rowY += 28;
+      }
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(sc, sc);
@@ -3213,15 +3345,37 @@
       mapCtx.fillText('⚔', 0, 1); mapCtx.restore();
     }
 
-    // 7. 右側邊緣垂直兵力排行條（完全貼合 IMG_3533 - IMG_3536）
-    const ranked = kingdoms.map(k => ({ k, count: getKingdomUnitCount(k.id) })).sort((a, b) => b.count - a.count);
+    // 7. 右側邊緣垂直兵力排行條（存活與陣亡分區顯示）
+    const aliveRanked = kingdoms
+      .map(k => ({ k, count: getKingdomUnitCount(k.id) }))
+      .filter(e => e.k.alive && e.count > 0)
+      .sort((a, b) => b.count - a.count);
+    const deadRanked = kingdoms
+      .map(k => ({ k, count: getKingdomUnitCount(k.id) }))
+      .filter(e => !e.k.alive || e.count === 0)
+      .sort((a, b) => (b.k.eliminatedAt || 0) - (a.k.eliminatedAt || 0));
+
     const barX = ox + mapW + 5;
-    const gap = ranked.length > 10 ? 2 : 4;
-    const slotH = Math.min(42, (mapH - gap * ranked.length) / Math.max(1, ranked.length));
-    ranked.forEach((entry, idx) => {
-      const by = oy + idx * (slotH + gap);
-      mapCtx.fillStyle = entry.count > 0 ? entry.k.color : '#27272a';
-      mapCtx.globalAlpha = entry.count > 0 ? 0.94 : 0.35;
+    const totalRows = aliveRanked.length + deadRanked.length;
+    const gap = totalRows > 10 ? 2 : 3;
+    const headerH = 15;
+    const sepH = deadRanked.length > 0 ? 18 : 0;
+    const usableH = Math.max(40, mapH - headerH - sepH - gap * Math.max(1, totalRows));
+    const slotH = Math.min(40, usableH / Math.max(1, totalRows));
+
+    // 存活區標題
+    let curY = oy;
+    mapCtx.fillStyle = '#86efac';
+    mapCtx.font = '900 9px sans-serif';
+    mapCtx.textAlign = 'center'; mapCtx.textBaseline = 'middle';
+    mapCtx.fillText(`存活 ${aliveRanked.length}`, barX + barW * 0.5, curY + headerH * 0.48);
+    curY += headerH;
+
+    // 繪製存活王國
+    aliveRanked.forEach((entry) => {
+      const by = curY;
+      mapCtx.fillStyle = entry.k.color;
+      mapCtx.globalAlpha = 0.95;
       mapCtx.fillRect(barX, by, barW, slotH);
       mapCtx.globalAlpha = 1;
       mapCtx.strokeStyle = '#09090b'; mapCtx.lineWidth = 1;
@@ -3244,7 +3398,45 @@
         mapCtx.strokeText(`${entry.count}${crown}`, barX + 4, by + slotH * 0.52);
         mapCtx.fillText(`${entry.count}${crown}`, barX + 4, by + slotH * 0.52);
       }
+      curY += slotH + gap;
     });
+
+    // 陣亡區分隔線與陣亡王國
+    if (deadRanked.length > 0) {
+      mapCtx.strokeStyle = 'rgba(248, 113, 113, 0.55)';
+      mapCtx.lineWidth = 1;
+      mapCtx.beginPath();
+      mapCtx.moveTo(barX + 2, curY + 3);
+      mapCtx.lineTo(barX + barW - 2, curY + 3);
+      mapCtx.stroke();
+
+      mapCtx.fillStyle = '#fca5a5';
+      mapCtx.font = '900 9px sans-serif';
+      mapCtx.textAlign = 'center'; mapCtx.textBaseline = 'middle';
+      mapCtx.fillText(`💀陣亡 ${deadRanked.length}`, barX + barW * 0.5, curY + sepH * 0.62);
+      curY += sepH;
+
+      deadRanked.forEach((entry) => {
+        const by = curY;
+        mapCtx.fillStyle = '#18181b';
+        mapCtx.globalAlpha = 0.85;
+        mapCtx.fillRect(barX, by, barW, slotH);
+        mapCtx.globalAlpha = 1;
+        // 左側保留陣營色條方便辨識
+        mapCtx.fillStyle = entry.k.color;
+        mapCtx.globalAlpha = 0.75;
+        mapCtx.fillRect(barX, by, 5, slotH);
+        mapCtx.globalAlpha = 1;
+        mapCtx.strokeStyle = '#27272a'; mapCtx.lineWidth = 1;
+        mapCtx.strokeRect(barX, by, barW, slotH);
+
+        mapCtx.fillStyle = '#a1a1aa';
+        mapCtx.font = slotH >= 22 ? '700 9.5px sans-serif' : '700 8.5px sans-serif';
+        mapCtx.textAlign = 'left'; mapCtx.textBaseline = 'middle';
+        mapCtx.fillText(`💀${entry.k.shortName}`, barX + 7, by + slotH * 0.52);
+        curY += slotH + gap;
+      });
+    }
   }
 
   // =========================================================================
@@ -3313,6 +3505,23 @@
     btn.addEventListener('click', () => setSpeed(parseInt(btn.dataset.speed, 10)));
   });
 
+  function syncBattleFullscreen(forceResize = false) {
+    const isBattleActive = focusedBattleId !== null && battles.some(b => b.id === focusedBattleId) && plinkoMode === 'action';
+    const shouldFullscreen = autoBattleFullscreen && isBattleActive;
+    if (shouldFullscreen !== battleFullscreenActive || forceResize) {
+      battleFullscreenActive = shouldFullscreen;
+      stageEl.classList.toggle('battle-fullscreen', battleFullscreenActive);
+      resizeCanvases();
+    }
+  }
+
+  document.getElementById('btnBattleFullscreen').addEventListener('click', (e) => {
+    autoBattleFullscreen = !autoBattleFullscreen;
+    e.currentTarget.classList.toggle('active', autoBattleFullscreen);
+    e.currentTarget.textContent = autoBattleFullscreen ? '🖥️ 戰鬥全螢幕' : '🖥️ 分屏觀戰';
+    syncBattleFullscreen(true);
+  });
+
   document.getElementById('btnUpgradeNow').addEventListener('click', () => {
     if (waitingForStart || battles.length > 0) { showToast('請等待當前戰鬥結束'); return; }
     if (plinkoMode !== 'upgrade') triggerUpgradeRound();
@@ -3339,6 +3548,7 @@
     else if (e.key === '1') setSpeed(1);
     else if (e.key === '2') setSpeed(2);
     else if (e.key === '3') setSpeed(4);
+    else if (e.key.toLowerCase() === 'f') document.getElementById('btnBattleFullscreen').click();
     else if (e.key.toLowerCase() === 'u') document.getElementById('btnUpgradeNow').click();
     else if (e.key.toLowerCase() === 'h') {
       if (heroesModal.classList.contains('show')) heroesModal.classList.remove('show');
@@ -3397,9 +3607,10 @@
       ? '城鎮升級... 0.0'
       : `城鎮升級... ${upgradeTimer.toFixed(1)}`;
 
+    syncBattleFullscreen(false);
     if (pinnedFighterId !== null) refreshFighterCard();
     renderLeftPane();
-    renderWorldMap();
+    if (!battleFullscreenActive) renderWorldMap();
     rafId = requestAnimationFrame(loop);
   }
 
