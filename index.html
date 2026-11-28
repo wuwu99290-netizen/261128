@@ -528,29 +528,31 @@
   const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XII','XIV','XVII','XX','XXI','XXV','XXX'];
 
   const UNIT_CLASSES = {
-    king:        { label: '國王',     hp: 46, dmg: 7.5, r: 15,   spd: 86,  spin: 2.9 },
-    prince:      { label: '王子',     hp: 34, dmg: 6,   r: 13.5, spd: 96,  spin: 3.1 },
-    footman:     { label: '步兵',     hp: 21, dmg: 4.5, r: 11.5, spd: 98,  spin: 3.0 },
-    knight:      { label: '騎士',     hp: 30, dmg: 6.5, r: 13,   spd: 110, spin: 3.2 },
-    spearman:    { label: '長矛兵',   hp: 19, dmg: 5,   r: 11.5, spd: 95,  spin: 2.6 },
-    berserker:   { label: '狂戰士',   hp: 23, dmg: 5.5, r: 12,   spd: 114, spin: 4.5 },
-    hammerman:   { label: '戰錘手',   hp: 32, dmg: 9.5, r: 14,   spd: 80,  spin: 2.3 },
-    enforcer:    { label: '處刑官',   hp: 29, dmg: 7.5, r: 13.5, spd: 94,  spin: 2.8 },
-    samurai:     { label: '武士',     hp: 24, dmg: 6.5, r: 12,   spd: 122, spin: 3.9 },
-    longsword:   { label: '長劍士',   hp: 26, dmg: 7,   r: 12.5, spd: 96,  spin: 2.8 },
-    knifer:      { label: '匕首刺客', hp: 18, dmg: 4.5, r: 10.5, spd: 138, spin: 6.2 },
-    kingsguard:  { label: '御林軍',   hp: 36, dmg: 6.5, r: 13.5, spd: 96,  spin: 3.3 },
-    monk:        { label: '武僧',     hp: 25, dmg: 5,   r: 12,   spd: 116, spin: 4.2 },
-    timekeeper:  { label: '時之守衛', hp: 24, dmg: 5.5, r: 12.5, spd: 92,  spin: 2.5 },
-    archer:      { label: '弓箭手',   hp: 15, dmg: 4,   r: 11,   spd: 92,  spin: 1.5 },
-    crossbowman: { label: '弩手',     hp: 17, dmg: 6,   r: 11.5, spd: 86,  spin: 1.4 },
-    mage:        { label: '法師',     hp: 17, dmg: 6.5, r: 11.5, spd: 88,  spin: 1.7 },
-    bard:        { label: '吟遊詩人', hp: 17, dmg: 4,   r: 11.5, spd: 94,  spin: 1.8 },
-    necromancer: { label: '死靈法師', hp: 38, dmg: 6,   r: 13.5, spd: 84,  spin: 2.0 },
-    ragnaror:    { label: '末日泰坦', hp: 95, dmg: 12,  r: 20,   spd: 72,  spin: 3.4 },
-    skeleton:    { label: '骷髏兵',   hp: 12, dmg: 3.5, r: 10,   spd: 104, spin: 3.2 },
-    banditking:  { label: '盜賊王',   hp: 40, dmg: 7,   r: 14.5, spd: 96,  spin: 3.3 },
-    bandit:      { label: '盜賊',     hp: 16, dmg: 4,   r: 11,   spd: 95,  spin: 2.8 }
+    king:        { label: '國王',     hp: 55,  dmg: 9,   r: 11.5, spd: 115, spin: 3.1 },
+    prince:      { label: '王子',     hp: 40,  dmg: 7.5, r: 10.5, spd: 126, spin: 3.3 },
+    farmer:      { label: '民兵',     hp: 18,  dmg: 4.5, r: 8.8,  spd: 122, spin: 2.9 },
+    footman:     { label: '步兵',     hp: 24,  dmg: 5,   r: 9.0,  spd: 126, spin: 3.1 },
+    knight:      { label: '騎士',     hp: 34,  dmg: 7.5, r: 10.2, spd: 142, spin: 3.3 },
+    spearman:    { label: '長槍兵',   hp: 22,  dmg: 6,   r: 9.0,  spd: 124, spin: 2.7 },
+    berserker:   { label: '狂戰士',   hp: 26,  dmg: 6.5, r: 9.5,  spd: 146, spin: 4.8 },
+    hammerman:   { label: '戰錘手',   hp: 38,  dmg: 11,  r: 11.2, spd: 105, spin: 2.4 },
+    enforcer:    { label: '處刑官',   hp: 32,  dmg: 8.5, r: 10.5, spd: 122, spin: 2.9 },
+    samurai:     { label: '武士',     hp: 28,  dmg: 7.5, r: 9.5,  spd: 155, spin: 4.1 },
+    longsword:   { label: '長劍士',   hp: 30,  dmg: 8,   r: 9.8,  spd: 126, spin: 2.9 },
+    knifer:      { label: '匕首刺客', hp: 20,  dmg: 5,   r: 8.2,  spd: 170, spin: 6.6 },
+    kingsguard:  { label: '御林軍',   hp: 42,  dmg: 7.5, r: 10.5, spd: 126, spin: 3.4 },
+    monk:        { label: '武僧',     hp: 28,  dmg: 6,   r: 9.4,  spd: 148, spin: 4.4 },
+    timekeeper:  { label: '時之守衛', hp: 28,  dmg: 6.5, r: 9.8,  spd: 120, spin: 2.6 },
+    archer:      { label: '弓箭手',   hp: 16,  dmg: 4.5, r: 8.5,  spd: 120, spin: 1.5 },
+    crossbowman: { label: '弩手',     hp: 19,  dmg: 7,   r: 9.0,  spd: 112, spin: 1.4 },
+    mage:        { label: '法師',     hp: 19,  dmg: 7.5, r: 9.0,  spd: 115, spin: 1.7 },
+    bard:        { label: '吟遊詩人', hp: 19,  dmg: 4.5, r: 9.0,  spd: 122, spin: 1.8 },
+    reaper:      { label: '死神',     hp: 65,  dmg: 11,  r: 12.2, spd: 124, spin: 3.4 },
+    necromancer: { label: '死靈法師', hp: 42,  dmg: 7,   r: 10.8, spd: 110, spin: 2.0 },
+    ragnaror:    { label: '末日泰坦', hp: 140, dmg: 16,  r: 16.0, spd: 96,  spin: 3.4 },
+    skeleton:    { label: '骷髏兵',   hp: 14,  dmg: 4,   r: 8.0,  spd: 132, spin: 3.2 },
+    banditking:  { label: '盜賊王',   hp: 48,  dmg: 8.5, r: 11.2, spd: 126, spin: 3.4 },
+    bandit:      { label: '盜賊',     hp: 18,  dmg: 4.5, r: 8.8,  spd: 124, spin: 2.8 }
   };
 
   const UPGRADE_POOL = [
@@ -564,7 +566,8 @@
     { id: 'monk_town',      title: '建造\n武僧鎮',   icon: 'monk' },
     { id: 'crossbow_town',  title: '建造\n弩手鎮',   icon: 'crossbow' },
     { id: 'timekeepers_2',  title: '2名\n時之守衛',  icon: 'clock' },
-    { id: 'spear_town',     title: '建造\n長矛鎮',   icon: 'spear' },
+    { id: 'spear_town',     title: '建造\n長槍鎮',   icon: 'spear' },
+    { id: 'farmer_town',    title: '建造\n民兵鎮',   icon: 'spear' },
     { id: 'samurai_town',   title: '建造\n武士鎮',   icon: 'katana' },
     { id: 'longsword_town', title: '建造\n長劍鎮',   icon: 'sword' },
     { id: 'knifer_town',    title: '建造\n刺客鎮',   icon: 'axe' },
@@ -590,6 +593,8 @@
     { id: 'hp_boost',      title: '生命強化\n全隊+20HP', icon: 'crown' },
     { id: 'spawn_prince',  title: '召喚王子\n精銳入隊', icon: 'captain' },
     { id: 'build_random',  title: '擴建城鎮\n隨機兵種鎮', icon: 'knight' },
+    { id: 'splash_dmg',    title: '範圍濺射\n順劈傷害', icon: 'axe' },
+    { id: 'reaper_ally',   title: '召喚死神\n範圍鐮刀', icon: 'enforcer' },
     { id: 'necro_ally',    title: '招募死靈\n亡靈法師', icon: 'mage' }
   ];
 
@@ -740,15 +745,17 @@
     const isNamed = customName || unitClass === 'king' || unitClass === 'prince' || unitClass === 'necromancer' || unitClass === 'ragnaror' || unitClass === 'banditking' || level >= 2;
     const name = customName || (isNamed ? `${pick(HERO_FIRST_NAMES)} ${pick(ROMAN)}` : '');
     const kBonus = (factionId >= 0 && kingdoms[factionId]) ? kingdoms[factionId] : null;
-    const maxHp = Math.round(base.hp * (1 + level * 0.24) * (kBonus ? kBonus.hpBonus : 1));
+    const hpMult = 1 + 0.65 * level + 0.35 * level * level;
+    const dmgMult = 1 + 0.45 * level + 0.14 * level * level;
+    const maxHp = Math.round(base.hp * hpMult * (kBonus ? kBonus.hpBonus : 1));
     const u = {
       id: nextEntityId++,
       factionId, cls: unitClass, level, kills: 0, xp: 0,
       maxHp, hp: maxHp,
-      dmg: base.dmg * (1 + level * 0.16),
-      r: base.r + Math.min(level * 0.45, 3.5),
-      spd: base.spd * (1 + Math.min(level * 0.04, 0.28)) * (kBonus ? kBonus.speedBonus : 1),
-      spin: base.spin * (1 + Math.min(level * 0.06, 0.45)) * (kBonus ? kBonus.spinBonus : 1),
+      dmg: base.dmg * dmgMult,
+      r: base.r + Math.min(level * 0.55, 5.5),
+      spd: base.spd * (1 + Math.min(level * 0.06, 0.45)) * (kBonus ? kBonus.speedBonus : 1),
+      spin: base.spin * (1 + Math.min(level * 0.10, 0.90)) * (kBonus ? kBonus.spinBonus : 1),
       name,
       title: title || (unitClass === 'king' ? '國王' : unitClass === 'prince' ? '王子' : unitClass === 'banditking' ? '盜賊王' : unitClass === 'necromancer' ? '死神' : unitClass === 'ragnaror' ? '泰坦' : level >= 2 ? '隊長' : ''),
       epithet: '',
@@ -760,33 +767,43 @@
       dashCooldown: rand(1.8, 3.2),
       timePulseCooldown: rand(2.2, 3.6),
       slowTimer: 0, rallyTimer: 0, spinBurstTimer: 0, flashTimer: 0,
-      ghostSword: false, plotArmor: false, thorns: false, lightning: false, biggerWeapon: false, expBook: false
+      ghostSword: false, plotArmor: false, thorns: false, lightning: false, biggerWeapon: false, expBook: false, splash: false
     };
     if (u.name) trackHero(u);
     return u;
   }
 
-  function grantKillXp(unit, battle) {
+  function grantKillXp(unit, battle, victimLevel = 0) {
     unit.kills += 1;
-    unit.xp += unit.expBook ? 2 : 1;
-    const needed = 2 + unit.level * 2;
-    if (unit.xp >= needed && unit.level < 9) {
-      unit.xp = 0;
+    const bonusXp = 1 + Math.floor(victimLevel * 0.8);
+    unit.xp += unit.expBook ? bonusXp * 2 : bonusXp;
+    let leveled = false;
+    while (unit.level < 12) {
+      const needed = 2 + unit.level * 2;
+      if (unit.xp < needed) break;
+      unit.xp -= needed;
       unit.level += 1;
+      leveled = true;
       const base = UNIT_CLASSES[unit.cls] || UNIT_CLASSES.footman;
+      const kBonus = (unit.factionId >= 0 && kingdoms[unit.factionId]) ? kingdoms[unit.factionId] : null;
+      const hpMult = 1 + 0.65 * unit.level + 0.35 * unit.level * unit.level;
+      const dmgMult = 1 + 0.45 * unit.level + 0.14 * unit.level * unit.level;
       const oldMax = unit.maxHp;
-      unit.maxHp = Math.round(base.hp * (1 + unit.level * 0.24));
-      unit.hp = Math.min(unit.maxHp, unit.hp + (unit.maxHp - oldMax) + 6);
-      unit.dmg = base.dmg * (1 + unit.level * 0.16);
-      unit.r = base.r + Math.min(unit.level * 0.45, 3.5);
-      unit.spd = base.spd * (1 + Math.min(unit.level * 0.04, 0.28));
-      unit.spin = base.spin * (1 + Math.min(unit.level * 0.06, 0.45));
+      unit.maxHp = Math.round(base.hp * hpMult * (kBonus ? kBonus.hpBonus : 1));
+      unit.hp = Math.min(unit.maxHp, unit.hp + (unit.maxHp - oldMax) + Math.round(unit.maxHp * 0.15));
+      unit.dmg = base.dmg * dmgMult;
+      unit.r = base.r + Math.min(unit.level * 0.55, 5.5);
+      unit.spd = base.spd * (1 + Math.min(unit.level * 0.06, 0.45)) * (kBonus ? kBonus.speedBonus : 1);
+      unit.spin = base.spin * (1 + Math.min(unit.level * 0.10, 0.90)) * (kBonus ? kBonus.spinBonus : 1);
       if (!unit.name) unit.name = `${pick(HERO_FIRST_NAMES)} ${pick(ROMAN)}`;
       if (!unit.title && unit.level >= 2) unit.title = '隊長';
+    }
+    if (leveled) {
       const fac = getFaction(unit.factionId);
-      addLog(`${unit.name} 升級了！`, fac.light);
+      addLog(`${unit.name} 升至 Lv.${unit.level}！戰力暴漲！`, fac.light);
       if (battle) {
-        battle.rings.push({ x: unit.x, y: unit.y, r: unit.r, maxR: unit.r + 42, color: '#fde047', life: 0.55, maxLife: 0.55 });
+        battle.rings.push({ x: unit.x, y: unit.y, r: unit.r, maxR: unit.r + 58, color: '#fde047', life: 0.6, maxLife: 0.6 });
+        battle.floaters.push({ x: unit.x, y: unit.y - unit.r - 16, text: `LV.${unit.level}!`, color: '#fde047', life: 0.95 });
       }
       Sound.levelUp();
     }
@@ -906,8 +923,9 @@
       const garrison = [];
       garrison.push(makeUnit(k.id, 'king', 1, k.name, '國王'));
       garrison.push(makeUnit(k.id, 'prince', 0, `${pick(HERO_FIRST_NAMES)}`, '王子'));
-      for (let i = 0; i < 12; i++) garrison.push(makeUnit(k.id, 'footman', 0));
-      for (let i = 0; i < 3; i++) garrison.push(makeUnit(k.id, 'spearman', 0));
+      for (let i = 0; i < 8; i++) garrison.push(makeUnit(k.id, 'footman', 0));
+      for (let i = 0; i < 4; i++) garrison.push(makeUnit(k.id, 'farmer', 0));
+      for (let i = 0; i < 4; i++) garrison.push(makeUnit(k.id, 'spearman', 0));
       for (let i = 0; i < 3; i++) garrison.push(makeUnit(k.id, 'archer', 0));
       sites.push({
         id: nextEntityId++,
@@ -925,7 +943,7 @@
 
     const neutralCoords = [
       { x: 0.41, y: 0.29, spawner: 'spearman',    type: 'town' },
-      { x: 0.63, y: 0.28, spawner: 'mage',        type: 'town' },
+      { x: 0.63, y: 0.28, spawner: 'farmer',      type: 'town' },
       { x: 0.27, y: 0.37, spawner: 'berserker',   type: 'town' },
       { x: 0.52, y: 0.42, spawner: 'hammerman',   type: 'town' },
       { x: 0.72, y: 0.41, spawner: 'archer',      type: 'town' },
@@ -1174,6 +1192,16 @@
         addLog(`🏘️ ${k.shortName} 抽中【擴建城鎮】，建成${clsLabel(cls)}鎮！`, k.light);
         break;
       }
+      case 'splash_dmg':
+        targets.forEach(u => { u.splash = true; });
+        addLog(`💥 ${k.shortName} 抽中【範圍濺射】！所有攻擊附帶順劈傷害！`, k.light);
+        break;
+      case 'reaper_ally': {
+        const rep = makeUnit(kingdomId, 'reaper', 2, `死神${pick(HERO_FIRST_NAMES)}`, '死神');
+        if (home) home.garrison.push(rep);
+        addLog(`☠️ ${k.shortName} 抽中【召喚死神】${rep.name}（範圍鐮刀吸血）！`, k.light);
+        break;
+      }
       case 'necro_ally': {
         const nec = makeUnit(kingdomId, 'necromancer', 2, `死靈${pick(HERO_FIRST_NAMES)}`, '法師');
         if (home) home.garrison.push(nec);
@@ -1270,12 +1298,13 @@
       case 'samurai_town':
       case 'longsword_town':
       case 'knifer_town':
+      case 'farmer_town':
       case 'archer_town': {
         const clsMap = {
           hammer_town: 'hammerman', footman_town: 'footman', knight_town: 'knight',
           enforcer_town: 'enforcer', mage_town: 'mage', monk_town: 'monk', crossbow_town: 'crossbowman',
           berserker_town: 'berserker', spear_town: 'spearman', samurai_town: 'samurai',
-          longsword_town: 'longsword', knifer_town: 'knifer', archer_town: 'archer'
+          longsword_town: 'longsword', knifer_town: 'knifer', archer_town: 'archer', farmer_town: 'farmer'
         };
         const cls = clsMap[upg.id];
         if (!tryBuildNewTown(kingdomId, home, cls)) {
@@ -1597,7 +1626,7 @@
         if (targets.length > 0) {
           targets.sort((a, b) => dist(g.x, g.y, a.x, a.y) - dist(g.x, g.y, b.x, b.y));
           const units = [
-            makeUnit(-2, 'necromancer', 2, `死靈${pick(HERO_FIRST_NAMES)}`, '死神'),
+            makeUnit(-2, 'reaper', 2, `死神${pick(HERO_FIRST_NAMES)}`, '死神'),
             makeUnit(-2, 'skeleton', 0), makeUnit(-2, 'skeleton', 0),
             makeUnit(-2, 'skeleton', 0), makeUnit(-2, 'skeleton', 0)
           ];
@@ -1880,7 +1909,7 @@
   // =========================================================================
   // 2D 物理競技場（還原原版紅屋、草地花叢、屍體武器散落與刀劍碰撞）
   // =========================================================================
-  const ARENA_SIZE = 600;
+  const ARENA_SIZE = 1000;
 
   function startRagnarokBossBattle(armyA) {
     const battleId = nextEntityId++;
@@ -1888,11 +1917,11 @@
     armyA.inBattleId = battleId;
     const unitsA = armyA.units.splice(0, armyA.units.length);
     const boss = makeUnit(-3, 'ragnaror', 5, '諸神黃昏', '泰坦');
-    boss.x = 420; boss.y = 300; boss.vx = -40; boss.vy = 0;
+    boss.x = 700; boss.y = 500; boss.vx = -60; boss.vy = 0;
     unitsA.forEach((u, idx) => {
       u.hp = Math.min(u.maxHp, Math.max(u.hp, u.maxHp * 0.9));
-      u.x = rand(90, 210);
-      u.y = clamp(120 + (idx % 10) * 38 + rand(-12, 12), 50, ARENA_SIZE - 50);
+      u.x = rand(140, 340);
+      u.y = clamp(160 + (idx % 12) * 58 + rand(-16, 16), 60, ARENA_SIZE - 60);
       u.vx = 60; u.vy = rand(-30, 30); u.slowTimer = 0; u.rallyTimer = 0;
     });
     pinnedFighterId = null;
@@ -1927,27 +1956,28 @@
 
     const obstacles = [];
     if (terrain === 'castle') {
-      obstacles.push({ type: 'wall', x: 315, y: 20,  w: 24, h: 155 });
-      obstacles.push({ type: 'wall', x: 315, y: 255, w: 24, h: 90 });
-      obstacles.push({ type: 'wall', x: 315, y: 425, w: 24, h: 155 });
-      obstacles.push({ type: 'house', x: 495, y: 215, w: 85, h: 170 });
+      obstacles.push({ type: 'wall', x: 525, y: 30,  w: 36, h: 260 });
+      obstacles.push({ type: 'wall', x: 525, y: 425, w: 36, h: 150 });
+      obstacles.push({ type: 'wall', x: 525, y: 710, w: 36, h: 260 });
+      obstacles.push({ type: 'house', x: 830, y: 360, w: 135, h: 280 });
     } else if (terrain === 'town') {
-      obstacles.push({ type: 'house', x: 10,  y: 75,  w: 115, h: 150 });
-      obstacles.push({ type: 'house', x: 10,  y: 355, w: 120, h: 185 });
-      obstacles.push({ type: 'house', x: 505, y: 80,  w: 95,  h: 155 });
-      obstacles.push({ type: 'house', x: 505, y: 360, w: 95,  h: 170 });
+      obstacles.push({ type: 'house', x: 16,  y: 110, w: 175, h: 240 });
+      obstacles.push({ type: 'house', x: 16,  y: 590, w: 185, h: 295 });
+      obstacles.push({ type: 'house', x: 835, y: 120, w: 150, h: 250 });
+      obstacles.push({ type: 'house', x: 835, y: 600, w: 150, h: 275 });
     } else if (terrain === 'bridge') {
-      obstacles.push({ type: 'water', x: 245, y: 0,   w: 110, h: 215 });
-      obstacles.push({ type: 'water', x: 245, y: 385, w: 110, h: 215 });
+      obstacles.push({ type: 'water', x: 410, y: 0,   w: 180, h: 360 });
+      obstacles.push({ type: 'water', x: 410, y: 640, w: 180, h: 360 });
     } else if (terrain === 'mountain') {
-      obstacles.push({ type: 'rock', x: 240, y: 120, r: 44 });
-      obstacles.push({ type: 'rock', x: 360, y: 120, r: 42 });
-      obstacles.push({ type: 'rock', x: 240, y: 480, r: 44 });
-      obstacles.push({ type: 'rock', x: 360, y: 480, r: 42 });
+      obstacles.push({ type: 'rock', x: 395, y: 195, r: 72 });
+      obstacles.push({ type: 'rock', x: 605, y: 195, r: 70 });
+      obstacles.push({ type: 'rock', x: 395, y: 805, r: 72 });
+      obstacles.push({ type: 'rock', x: 605, y: 805, r: 70 });
     } else if (terrain === 'forest') {
-      obstacles.push({ type: 'house', x: 60, y: 345, w: 120, h: 115 });
-      obstacles.push({ type: 'tree', x: 480, y: 120, r: 40 });
-      obstacles.push({ type: 'tree', x: 165, y: 120, r: 30 });
+      obstacles.push({ type: 'house', x: 95, y: 580, w: 195, h: 185 });
+      obstacles.push({ type: 'tree', x: 790, y: 200, r: 64 });
+      obstacles.push({ type: 'tree', x: 260, y: 200, r: 52 });
+      obstacles.push({ type: 'tree', x: 760, y: 780, r: 56 });
     }
 
     const unitsA = armyA.units.splice(0, armyA.units.length);
@@ -1955,16 +1985,16 @@
 
     unitsA.forEach((u, idx) => {
       u.hp = Math.min(u.maxHp, Math.max(u.hp, u.maxHp * 0.9));
-      u.x = terrain === 'castle' ? rand(80, 240) : rand(155, 250);
-      u.y = clamp(100 + (idx % 10) * 40 + rand(-12, 12), 50, ARENA_SIZE - 50);
-      u.vx = rand(30, 80); u.vy = rand(-40, 40);
+      u.x = terrain === 'castle' ? rand(130, 400) : rand(230, 410);
+      u.y = clamp(140 + (idx % 14) * 52 + rand(-16, 16), 60, ARENA_SIZE - 60);
+      u.vx = rand(40, 100); u.vy = rand(-50, 50);
       u.hitCooldown = 0; u.clashCooldown = 0; u.shootCooldown = rand(0.4, 1.3);
       u.slowTimer = 0; u.rallyTimer = 0;
     });
     unitsB.forEach((u, idx) => {
       u.hp = Math.min(u.maxHp, Math.max(u.hp, u.maxHp * 0.9));
-      u.x = terrain === 'castle' ? rand(370, 470) : rand(350, 445);
-      u.y = clamp(100 + (idx % 10) * 40 + rand(-12, 12), 50, ARENA_SIZE - 50);
+      u.x = terrain === 'castle' ? rand(620, 790) : rand(590, 770);
+      u.y = clamp(140 + (idx % 14) * 52 + rand(-16, 16), 60, ARENA_SIZE - 60);
       u.vx = rand(-80, -30); u.vy = rand(-40, 40);
       u.hitCooldown = 0; u.clashCooldown = 0; u.shootCooldown = rand(0.4, 1.3);
       u.slowTimer = 0; u.rallyTimer = 0;
@@ -2061,11 +2091,11 @@
 
         if (nearest) {
           let targetX = nearest.x, targetY = nearest.y;
-          if (b.terrain === 'castle' && ((u.x < 312 && nearest.x > 342) || (u.x > 342 && nearest.x < 312))) {
-            const gateY = Math.abs(u.y - 215) < Math.abs(u.y - 385) ? 215 : 385;
-            if (Math.abs(u.y - gateY) > 36) { targetX = 327; targetY = gateY; }
-          } else if (b.terrain === 'bridge' && ((u.x < 245 && nearest.x > 355) || (u.x > 355 && nearest.x < 245))) {
-            if (u.y < 230 || u.y > 370) { targetX = 300; targetY = 300; }
+          if (b.terrain === 'castle' && ((u.x < 520 && nearest.x > 566) || (u.x > 566 && nearest.x < 520))) {
+            const gateY = Math.abs(u.y - 355) < Math.abs(u.y - 640) ? 355 : 640;
+            if (Math.abs(u.y - gateY) > 55) { targetX = 543; targetY = gateY; }
+          } else if (b.terrain === 'bridge' && ((u.x < 410 && nearest.x > 590) || (u.x > 590 && nearest.x < 410))) {
+            if (u.y < 380 || u.y > 620) { targetX = 500; targetY = 500; }
           }
 
           const dx = targetX - u.x, dy = targetY - u.y;
@@ -2274,19 +2304,21 @@
   }
 
   function getWeaponReach(u) {
-    const mult = u.biggerWeapon ? 1.28 : 1.0;
-    if (u.cls === 'ragnaror') return (u.r + 28) * mult;
-    if (u.cls === 'spearman' || u.cls === 'knight') return u.r + 27;
-    if (u.cls === 'longsword') return u.r + 26;
-    if (u.cls === 'enforcer') return u.r + 24;
-    if (u.cls === 'hammerman') return u.r + 22;
-    if (u.cls === 'samurai') return u.r + 21;
-    if (u.cls === 'king' || u.cls === 'prince' || u.cls === 'banditking' || u.cls === 'kingsguard') return u.r + 20;
-    if (u.cls === 'monk' || u.cls === 'timekeeper') return u.r + 19;
-    if (u.cls === 'berserker') return u.r + 17;
-    if (u.cls === 'knifer') return u.r + 12;
-    if (u.cls === 'archer' || u.cls === 'crossbowman' || u.cls === 'bard' || u.cls === 'mage' || u.cls === 'necromancer') return u.r + 8;
-    return u.r + 16;
+    const mult = (u.biggerWeapon ? 1.32 : 1.0) * (1 + Math.min(u.level * 0.08, 0.75));
+    if (u.cls === 'spearman' || u.cls === 'knight') return (u.r + 36) * mult;
+    if (u.cls === 'ragnaror') return (u.r + 40) * mult;
+    if (u.cls === 'reaper') return (u.r + 35) * mult;
+    if (u.cls === 'farmer') return (u.r + 29) * mult;
+    if (u.cls === 'longsword') return (u.r + 33) * mult;
+    if (u.cls === 'enforcer') return (u.r + 30) * mult;
+    if (u.cls === 'hammerman') return (u.r + 28) * mult;
+    if (u.cls === 'samurai') return (u.r + 27) * mult;
+    if (u.cls === 'king' || u.cls === 'prince' || u.cls === 'banditking' || u.cls === 'kingsguard') return (u.r + 26) * mult;
+    if (u.cls === 'monk' || u.cls === 'timekeeper') return (u.r + 24) * mult;
+    if (u.cls === 'berserker') return (u.r + 22) * mult;
+    if (u.cls === 'knifer') return (u.r + 14) * mult;
+    if (u.cls === 'archer' || u.cls === 'crossbowman' || u.cls === 'bard' || u.cls === 'mage' || u.cls === 'necromancer') return u.r + 9;
+    return (u.r + 21) * mult;
   }
 
   function weaponHitsAngle(u, targetAngle) {
@@ -2308,7 +2340,7 @@
     if (attacker.cls === 'enforcer' && target.hp / target.maxHp < 0.4) { dmg *= 1.4; isExecute = true; }
     let isCrit = false;
     if (attacker.level >= 3 && Math.random() < 0.14 + attacker.level * 0.03) { dmg *= 1.6; isCrit = true; }
-    if (target.plotArmor) dmg *= 0.72;
+    if (target.plotArmor) dmg = Math.min(dmg, target.maxHp / 3.5);
 
     if (!piercing && (target.cls === 'footman' || target.cls === 'knight' || target.cls === 'kingsguard')) {
       const shieldAngle = target.angle + Math.PI;
@@ -2328,9 +2360,32 @@
       const refl = Math.max(1, Math.round(finalDmg * 0.2));
       attacker.hp -= refl;
     }
+    // 死神巨鐮範圍傷害 + 吸血（或範圍濺射詞條）！
+    if (overrideDmg === null && (attacker.cls === 'reaper' || attacker.splash)) {
+      const aoeR = attacker.cls === 'reaper' ? 78 : 56;
+      const aoeMult = attacker.cls === 'reaper' ? 0.75 : 0.5;
+      battle.rings.push({ x: target.x, y: target.y, r: 10, maxR: aoeR, color: attacker.cls === 'reaper' ? '#a855f7' : '#fb923c', life: 0.28, maxLife: 0.28 });
+      let totalDealt = finalDmg;
+      for (const other of battle.units) {
+        if (other.hp > 0 && other !== target && other.factionId !== attacker.factionId && dist(target.x, target.y, other.x, other.y) <= aoeR) {
+          const splashHit = Math.max(1, Math.round(finalDmg * aoeMult));
+          other.hp -= splashHit;
+          other.flashTimer = 0.12;
+          totalDealt += splashHit;
+          if (other.hp <= 0) {
+            battle.corpses.push({ x: other.x, y: other.y, r: other.r * 0.9, color: getFaction(other.factionId).dark, angle: other.angle, cls: other.cls });
+            grantKillXp(attacker, battle, other.level);
+          }
+        }
+      }
+      if (attacker.cls === 'reaper') {
+        const heal = Math.max(2, Math.round(totalDealt * 0.22));
+        attacker.hp = Math.min(attacker.maxHp, attacker.hp + heal);
+      }
+    }
     // 雷電武器連鎖閃電
     if (attacker.lightning && overrideDmg === null) {
-      const zapTarget = battle.units.find(u => u.hp > 0 && u !== target && u.factionId !== attacker.factionId && dist(target.x, target.y, u.x, u.y) < 95);
+      const zapTarget = battle.units.find(u => u.hp > 0 && u !== target && u.factionId !== attacker.factionId && dist(target.x, target.y, u.x, u.y) < 115);
       if (zapTarget) {
         zapTarget.hp -= Math.max(1, Math.round(finalDmg * 0.45));
         spawnSparks(battle, zapTarget.x, zapTarget.y, '#38bdf8', 5);
@@ -2373,7 +2428,7 @@
       else if (attacker.hp > 0 && attacker.hp <= 3 && !attacker.epithet) attacker.epithet = '不死幸運兒';
       else if (attacker.kills >= 7 && !attacker.epithet) attacker.epithet = '萬人斬';
 
-      grantKillXp(attacker, battle);
+      grantKillXp(attacker, battle, target.level);
 
       if (target.cls === 'ragnaror' && attacker.factionId >= 0) {
         if (ragnarok) ragnarok.alive = false;
@@ -2652,41 +2707,39 @@
 
     if (battle.terrain === 'volcanic') {
       ctx.fillStyle = '#291a1c'; ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(300, 300, 175, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(500, 500, 290, 0, Math.PI * 2); ctx.stroke();
     } else if (battle.terrain === 'forest') {
-      // 貼合 IMG_3535 的綠草、黃花、藍花與泥土小徑
       ctx.fillStyle = '#b9e38c'; ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
       ctx.fillStyle = '#e5dac3';
-      ctx.beginPath(); ctx.ellipse(270, 290, 220, 95, -0.35, 0, Math.PI * 2); ctx.fill();
-      for (let i = 0; i < 24; i++) {
+      ctx.beginPath(); ctx.ellipse(460, 490, 360, 155, -0.35, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 40; i++) {
         ctx.fillStyle = i % 3 === 0 ? '#60a5fa' : '#facc15';
-        ctx.fillRect((i * 89) % 560 + 20, (i * 157) % 560 + 20, 6, 6);
+        ctx.fillRect((i * 137) % 940 + 30, (i * 223) % 940 + 30, 8, 8);
       }
     } else if (battle.terrain === 'castle' || battle.terrain === 'town') {
-      // 貼合 IMG_3534 的暖白石磚廣場
       ctx.fillStyle = '#faf0e4'; ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
       if (battle.terrain === 'castle') {
         ctx.fillStyle = 'rgba(185, 28, 28, 0.18)';
-        ctx.fillRect(340, 240, 160, 120);
+        ctx.fillRect(570, 400, 260, 200);
       }
-      ctx.strokeStyle = 'rgba(170, 150, 125, 0.25)'; ctx.lineWidth = 1.5;
-      for (let gx = 40; gx < 560; gx += 75) {
-        for (let gy = 40; gy < 560; gy += 65) ctx.strokeRect(gx, gy, 24, 14);
+      ctx.strokeStyle = 'rgba(170, 150, 125, 0.25)'; ctx.lineWidth = 2;
+      for (let gx = 50; gx < 950; gx += 110) {
+        for (let gy = 50; gy < 950; gy += 95) ctx.strokeRect(gx, gy, 34, 20);
       }
     } else if (battle.terrain === 'bridge') {
       ctx.fillStyle = '#c5e29d'; ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-      ctx.fillStyle = '#b08968'; ctx.fillRect(235, 210, 130, 180);
-      ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 3; ctx.strokeRect(235, 210, 130, 180);
-      for (let by = 225; by < 385; by += 18) {
-        ctx.beginPath(); ctx.moveTo(235, by); ctx.lineTo(365, by); ctx.stroke();
+      ctx.fillStyle = '#b08968'; ctx.fillRect(395, 355, 210, 290);
+      ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 4; ctx.strokeRect(395, 355, 210, 290);
+      for (let by = 380; by < 640; by += 28) {
+        ctx.beginPath(); ctx.moveTo(395, by); ctx.lineTo(605, by); ctx.stroke();
       }
     } else if (battle.terrain === 'mountain') {
       ctx.fillStyle = '#d6cfc2'; ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-      ctx.fillStyle = '#c5bdb0'; ctx.fillRect(0, 220, ARENA_SIZE, 160);
+      ctx.fillStyle = '#c5bdb0'; ctx.fillRect(0, 360, ARENA_SIZE, 280);
     } else {
       ctx.fillStyle = '#d5eaaf'; ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-      ctx.fillStyle = '#eae0c8'; ctx.fillRect(0, 245, ARENA_SIZE, 110);
+      ctx.fillStyle = '#eae0c8'; ctx.fillRect(0, 410, ARENA_SIZE, 180);
     }
 
     // 繪製立體感紅屋頂建築 / 城牆 / 河水 / 岩石 / 綠樹
@@ -2801,12 +2854,36 @@
     ctx.rotate(u.angle);
     ctx.strokeStyle = '#111'; ctx.lineWidth = 2.2;
 
+    const wScale = (u.biggerWeapon ? 1.28 : 1.0) * (1 + Math.min(u.level * 0.06, 0.55));
+    ctx.scale(wScale, wScale);
     if (u.cls === 'ragnaror') {
       ctx.fillStyle = '#fb7185';
-      ctx.beginPath(); ctx.moveTo(u.r * 0.6, -6); ctx.lineTo(u.r + 30, 0); ctx.lineTo(u.r * 0.6, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(u.r * 0.5, -7); ctx.lineTo(u.r + 42, 0); ctx.lineTo(u.r * 0.5, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (u.cls === 'reaper') {
+      // 死神巨型弧形大鐮刀！
+      ctx.fillStyle = '#27272a';
+      ctx.fillRect(u.r * 0.4, -2.5, 34, 5); ctx.strokeRect(u.r * 0.4, -2.5, 34, 5);
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath();
+      ctx.moveTo(u.r * 0.4 + 32, -2);
+      ctx.quadraticCurveTo(u.r * 0.4 + 44, -22, u.r * 0.4 + 14, -26);
+      ctx.quadraticCurveTo(u.r * 0.4 + 32, -14, u.r * 0.4 + 28, 3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (u.cls === 'farmer') {
+      // 民兵三叉戟 / 農夫草叉！
+      ctx.fillStyle = '#854d0e';
+      ctx.fillRect(u.r * 0.4, -2, 22, 4); ctx.strokeRect(u.r * 0.4, -2, 22, 4);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(u.r * 0.4 + 21, -7); ctx.lineTo(u.r * 0.4 + 21, 7);
+      ctx.moveTo(u.r * 0.4 + 21, -7); ctx.lineTo(u.r * 0.4 + 33, -7);
+      ctx.moveTo(u.r * 0.4 + 21, 0);  ctx.lineTo(u.r * 0.4 + 35, 0);
+      ctx.moveTo(u.r * 0.4 + 21, 7);  ctx.lineTo(u.r * 0.4 + 33, 7);
+      ctx.stroke();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2.2;
     } else if (u.cls === 'longsword') {
       ctx.fillStyle = '#f1f5f9';
-      ctx.beginPath(); ctx.moveTo(u.r * 0.6, -3); ctx.lineTo(u.r + 28, 0); ctx.lineTo(u.r * 0.6, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(u.r * 0.5, -3.5); ctx.lineTo(u.r + 36, 0); ctx.lineTo(u.r * 0.5, 3.5); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (u.cls === 'knifer') {
       ctx.fillStyle = '#cbd5e1';
       ctx.beginPath(); ctx.moveTo(u.r * 0.6, -2.5); ctx.lineTo(u.r + 12, 0); ctx.lineTo(u.r * 0.6, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -2827,9 +2904,10 @@
       ctx.fillStyle = u.level >= 4 ? '#facc15' : '#9ca3af';
       ctx.fillRect(u.r * 0.6 + 14, -9, 11, 18); ctx.strokeRect(u.r * 0.6 + 14, -9, 11, 18);
     } else if (u.cls === 'spearman' || u.cls === 'knight') {
-      ctx.fillStyle = u.cls === 'knight' ? '#cbd5e1' : '#78350f'; ctx.fillRect(u.r * 0.5, -2.5, 22, 5);
-      ctx.fillStyle = u.cls === 'knight' ? '#fde047' : '#e5e7eb';
-      ctx.beginPath(); ctx.moveTo(u.r * 0.5 + 20, -5); ctx.lineTo(u.r * 0.5 + 32, 0); ctx.lineTo(u.r * 0.5 + 20, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // 超長長槍 / 騎士長矛！
+      ctx.fillStyle = u.cls === 'knight' ? '#cbd5e1' : '#78350f'; ctx.fillRect(u.r * 0.4, -2.2, 30, 4.4);
+      ctx.fillStyle = u.cls === 'knight' ? '#fde047' : '#f1f5f9';
+      ctx.beginPath(); ctx.moveTo(u.r * 0.4 + 28, -5.5); ctx.lineTo(u.r * 0.4 + 42, 0); ctx.lineTo(u.r * 0.4 + 28, 5.5); ctx.closePath(); ctx.fill(); ctx.stroke();
       if (u.cls === 'knight') { ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(-u.r * 0.85, 0, 8.5, Math.PI * 0.55, Math.PI * 1.45); ctx.fill(); ctx.stroke(); }
     } else if (u.cls === 'samurai') {
       ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.5;
@@ -3035,7 +3113,7 @@
     for (const s of sites) {
       const px = sx(s.x), py = sy(s.y);
       const fac = getFaction(s.ownerId);
-      const sz = s.isMetropolis ? 28 : (s.type === 'castle' ? 23 : 15);
+      const sz = s.isMetropolis ? 24 : (s.type === 'castle' ? 19 : 12);
 
       if (s.ownerId >= 0) {
         mapCtx.fillStyle = fac.color;
@@ -3115,7 +3193,7 @@
       }
 
       mapCtx.fillStyle = fac.color;
-      mapCtx.beginPath(); mapCtx.arc(px, py, 10, 0, Math.PI * 2); mapCtx.fill();
+      mapCtx.beginPath(); mapCtx.arc(px, py, 7.5, 0, Math.PI * 2); mapCtx.fill();
       mapCtx.strokeStyle = a.factionId === -2 ? '#c084fc' : '#111'; mapCtx.lineWidth = 2; mapCtx.stroke();
 
       mapCtx.fillStyle = '#fff'; mapCtx.font = '800 10px sans-serif';
